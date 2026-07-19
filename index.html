@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAPU — Sacred data. Safe passage.</title>
+<style>
+  :root{
+    --navy:#0B2545; --teal:#1C7293; --light:#EAF2F8; --coral:#FF6B57;
+    --ink:#13293D; --muted:#5B7185; --soft:#F6FAFC; --ok:#1F9D6B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:Georgia,'Times New Roman',serif; background:var(--soft); color:var(--ink);}
+  .sans{font-family:-apple-system,'Segoe UI',Arial,sans-serif;}
+  header{background:var(--navy); color:#fff; padding:28px 24px;}
+  header h1{font-size:40px; letter-spacing:1px;}
+  header p{color:#9FC6DB; margin-top:6px; font-style:italic;}
+  nav{display:flex; gap:8px; background:var(--navy); padding:0 24px 18px; flex-wrap:wrap;}
+  nav button{font-family:inherit; font-size:15px; padding:9px 18px; border:none; border-radius:999px;
+    background:#123258; color:#CDE3EF; cursor:pointer;}
+  nav button.active{background:var(--coral); color:#fff; font-weight:bold;}
+  main{max-width:880px; margin:28px auto; padding:0 20px 60px;}
+  .card{background:#fff; border-radius:14px; padding:22px; margin-bottom:18px;
+    box-shadow:0 2px 10px rgba(11,37,69,.08);}
+  .card h2{color:var(--navy); margin-bottom:10px;}
+  .card h3{color:var(--navy); margin:14px 0 6px;}
+  .tiers{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  .tier{border:2px solid var(--light); border-radius:12px; padding:16px; cursor:pointer; background:#fff;}
+  .tier:hover{border-color:var(--teal);}
+  .tier.sel{border-color:var(--coral); background:#FFF6F4;}
+  .tier b{color:var(--navy); font-size:18px;}
+  .tier small{color:var(--muted); display:block; margin-top:6px; line-height:1.4;}
+  label{display:block; margin:12px 0 4px; color:var(--navy); font-weight:bold; font-size:14px;}
+  input[type=text], textarea{width:100%; padding:10px; border:1.5px solid #C9D9E5; border-radius:8px; font-size:14px; font-family:inherit;}
+  textarea{font-family:'Courier New',monospace; font-size:11px;}
+  button.act{font-family:inherit; background:var(--teal); color:#fff; border:none; border-radius:8px;
+    padding:11px 20px; font-size:15px; cursor:pointer; margin-top:14px;}
+  button.act:hover{background:#155a75;}
+  button.act.coral{background:var(--coral);}
+  button.act.ghost{background:#fff; color:var(--teal); border:1.5px solid var(--teal);}
+  button.act.danger{background:#B3402F;}
+  .note{background:var(--light); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--ink); margin-top:12px; line-height:1.5;}
+  .consent li{margin:8px 0 8px 4px; list-style:none; font-size:15px;}
+  .consent input{margin-right:9px; transform:scale(1.15);}
+  .tpl{font-family:'Courier New',monospace; font-size:12.5px; background:var(--navy); color:#7FE0C3;
+    padding:10px 12px; border-radius:8px; word-break:break-all; margin-top:8px;}
+  table{width:100%; border-collapse:collapse; margin-top:10px; font-size:14px;}
+  th{text-align:left; color:var(--muted); font-weight:normal; font-size:12px; text-transform:uppercase;
+    letter-spacing:1px; padding:8px 8px; border-bottom:2px solid var(--light);}
+  td{padding:10px 8px; border-bottom:1px solid var(--light); vertical-align:top;}
+  .pill{display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:bold;}
+  .pill.t1{background:#BFD9E8; color:var(--navy);}
+  .pill.t2{background:var(--teal); color:#fff;} .pill.exp{background:#FBE3DE; color:#B3402F;}
+  .pill.sealed{background:#DDEAF3; color:var(--navy);}
+  .keybox{display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px;}
+  .kh{background:var(--soft); border-radius:10px; padding:12px;}
+  .kh b{color:var(--navy); font-size:14px;}
+  .kh textarea{width:100%; margin-top:6px; height:64px;}
+  .flash{color:var(--ok); font-weight:bold; margin-top:10px;}
+  .warn{color:#B3402F; font-weight:bold; margin-top:10px;}
+  .muted{color:var(--muted); font-size:13px; line-height:1.5;}
+  .statgrid{display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;}
+  .stat{background:var(--soft); border-radius:10px; padding:12px 18px;}
+  .stat b{font-size:26px; color:var(--coral);} .stat span{display:block; font-size:12px; color:var(--muted);}
+  footer{text-align:center; color:var(--muted); font-size:12.5px; padding:20px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>TAPU</h1>
+  <p>Sacred data. Safe passage. — a working demo of community-governed biometric protection for disaster-displaced Pacific communities.</p>
+</header>
+<nav class="sans">
+  <button id="nav-reg" class="active" onclick="show('reg')">Intake (offline device)</button>
+  <button id="nav-registry" onclick="show('registry')">Registry (2-of-3 vault)</button>
+  <button id="nav-about" onclick="show('about')">How it works</button>
+</nav>
+<main>
+
+<!-- ================= REGISTER ================= -->
+<section id="view-reg">
+  <div class="card">
+    <h2>Evacuation-centre intake</h2>
+    <p class="muted">This device holds only the registry's <b>public</b> key — it can seal records, never read them back. Choose a tier <b>with</b> the person, not for them. Aid is never conditional on a scan.</p>
+    <div class="tiers" id="tierPick" style="margin-top:12px">
+      <div class="tier" data-t="0" onclick="pickTier(0)"><b>Tier 0 — No ID</b>
+        <small>Food, water, first aid. Nothing recorded. Dignity is not conditional.</small></div>
+      <div class="tier" data-t="1" onclick="pickTier(1)"><b>Tier 1 — Name &amp; village</b>
+        <small>Simple list for shelter allocation and family messaging. No biometrics.</small></div>
+      <div class="tier" data-t="2" onclick="pickTier(2)"><b>Tier 2 — Opt-in biometric</b>
+        <small>Fast-lane repeat services, cash assistance, reunification. Talanoa consent required.</small></div>
+    </div>
+    <div id="tier0msg" style="display:none" class="note">
+      ✅ <b>Tier 0 selected.</b> Hand over the meal and the mats. Nothing to record — close this screen.
+    </div>
+  </div>
+
+  <div class="card" id="formCard" style="display:none">
+    <h2 id="formTitle">Details</h2>
+    <label>Name</label><input type="text" id="fName" placeholder="e.g. Sela Tuilagi">
+    <label>Village / island</label><input type="text" id="fVillage" placeholder="e.g. Namara, Kadavu">
+    <div id="talanoa" style="display:none">
+      <h3>Talanoa consent — read aloud, in the person's language</h3>
+      <ul class="consent sans">
+        <li><input type="checkbox" class="c"> I explained what a biometric template is and that the <b>raw scan is discarded immediately</b>.</li>
+        <li><input type="checkbox" class="c"> I explained the record <b>expires automatically after 90 days</b> unless they choose to renew.</li>
+        <li><input type="checkbox" class="c"> I explained they can <b>revoke at any visit</b> and still receive aid at Tier 0/1.</li>
+        <li><input type="checkbox" class="c"> The person said <b>yes</b>, out loud, without pressure.</li>
+      </ul>
+      <label>Simulated biometric scan (demo stand-in)</label>
+      <input type="text" id="fBio" placeholder="Type anything — it plays the role of a face/fingerprint capture">
+    </div>
+    <button class="act coral" onclick="registerPerson()">Seal record into registry</button>
+    <div id="regResult"></div>
+  </div>
+</section>
+
+<!-- ================= REGISTRY ================= -->
+<section id="view-registry" style="display:none">
+  <div class="card" id="ceremonyCard" style="display:none">
+    <h2>Key ceremony — first run</h2>
+    <p class="muted">A registry keypair was just generated. The <b>public</b> key stays on intake devices. The <b>private</b> key has been split into 3 Shamir shares and will <b>never be stored</b> — copy each share to its holder now. They are shown once.</p>
+    <div class="keybox sans">
+      <div class="kh"><b>🔑 Share 1 — Community council</b><textarea readonly id="sh1"></textarea></div>
+      <div class="kh"><b>🔑 Share 2 — Humanitarian agency</b><textarea readonly id="sh2"></textarea></div>
+      <div class="kh"><b>🔑 Share 3 — National disaster office</b><textarea readonly id="sh3"></textarea></div>
+    </div>
+    <button class="act" onclick="ackCeremony()">Shares distributed — lock the vault</button>
+  </div>
+
+  <div class="card" id="unlockCard">
+    <h2>Open the vault</h2>
+    <p class="muted">No single actor can read the registry. Paste any <b>2 of 3</b> shares. (Sealing new records and the expiry sweep work even while locked — reading names and templates does not.)</p>
+    <label>First share</label><textarea id="shareIn1" placeholder="1-…"></textarea>
+    <label>Second share</label><textarea id="shareIn2" placeholder="3-…"></textarea>
+    <button class="act" onclick="unlock()">Unlock (2-of-3)</button>
+    <span id="unlockMsg"></span>
+  </div>
+
+  <div class="card">
+    <h2>Registry</h2>
+    <div class="statgrid" id="stats"></div>
+    <table class="sans">
+      <thead><tr><th>Name</th><th>Village</th><th>Tier</th><th>Template</th><th>Expires</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button class="act ghost" onclick="advanceClock()">⏩ Time-travel +30 days (demo)</button>
+    <button class="act ghost" onclick="sweep(true)">Run expiry sweep</button>
+    <button class="act ghost" onclick="lockVault()" id="lockBtn" style="display:none">Lock vault</button>
+    <p class="muted" id="clockMsg" style="margin-top:8px"></p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Reset demo</h3>
+    <p class="muted">Wipes everything (registry, keys, clock) and runs a fresh key ceremony.</p>
+    <button class="act danger" onclick="resetAll()">Factory reset</button>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="view-about" style="display:none">
+  <div class="card">
+    <h2>The four rules that spell TAPU</h2>
+    <h3>T — Tiered consent</h3><p class="muted">Aid is never gated on a scan. Tier 0 records nothing; Tier 2 is opt-in, explained through talanoa — a spoken, in-language conversation — and revocable at any visit.</p>
+    <h3>A — Anonymised templates</h3><p class="muted">The raw scan is transformed into a salted SHA-256 template in the browser and immediately discarded — never stored, never transmitted. Revoking re-salts the template, like cancelling a bank card.</p>
+    <h3>P — Partitioned keys</h3><p class="muted">Intake devices hold only an RSA-OAEP <b>public</b> key, so they can seal records but never read them. The private key is split with Shamir 2-of-3 secret sharing between the community council, the aid agency and the national disaster office — and never stored anywhere. Any read requires two holders, cryptographically.</p>
+    <h3>U — Use-by date</h3><p class="muted">Expiry lives in plaintext metadata, so the sweep can shred expired ciphertexts <i>even while the vault is locked</i>. Deletion is the default; renewal is a choice.</p>
+    <div class="note"><b>Demo, not a product.</b> No real biometrics are captured; nothing leaves this page; storage is your browser's localStorage. It exists to prove the flow is simple enough to run on a solar-powered tablet in an evacuation centre — and that the guarantees are enforced by cryptography, not by policy documents.</div>
+  </div>
+</section>
+</main>
+<footer class="sans">TAPU · Team O for 4 · Humanitarian Engineering Hackathon, University of Sydney</footer>
+
+<script>
+/* ============ GF(256) arithmetic + Shamir 2-of-3 (any length secret) ============ */
+const EXP=new Uint8Array(512), LOG=new Uint8Array(256);
+(function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x=(x<<1)^x;if(x&0x100)x^=0x11b;x&=0xff;}
+for(let i=255;i<512;i++)EXP[i]=EXP[i-255];})();
+const gmul=(a,b)=>(a===0||b===0)?0:EXP[LOG[a]+LOG[b]];
+const gdiv=(a,b)=>a===0?0:EXP[(LOG[a]-LOG[b]+255)%255];
+const hex=u=>[...u].map(b=>b.toString(16).padStart(2,"0")).join("");
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+
+function shamirSplit(secret){            // f(x) = s ⊕ r·x per byte; shares at x=1,2,3
+  const r=crypto.getRandomValues(new Uint8Array(secret.length));
+  return [1,2,3].map(x=>{
+    const s=new Uint8Array(secret.length);
+    for(let i=0;i<secret.length;i++) s[i]=secret[i]^gmul(r[i],x);
+    return x+"-"+hex(s);
+  });
+}
+function shamirJoin(a,b){
+  const pa=parseShare(a), pb=parseShare(b);
+  if(!pa||!pb||pa[0]===pb[0]) return null;
+  const [x1,s1]=pa,[x2,s2]=pb;
+  if(s1.length!==s2.length) return null;
+  const out=new Uint8Array(s1.length);
+  const l1=gdiv(x2,x1^x2), l2=gdiv(x1,x1^x2);   // Lagrange basis at x=0
+  for(let i=0;i<s1.length;i++) out[i]=gmul(s1[i],l1)^gmul(s2[i],l2);
+  return out;
+}
+function parseShare(t){
+  const m=/^\s*([123])-([0-9a-f]+)\s*$/i.exec(t||"");
+  return (m && m[2].length%2===0) ? [+m[1],unhex(m[2].toLowerCase())] : null;
+}
+
+/* ============ hybrid sealing: RSA-OAEP public key wraps per-record AES key ============ */
+const store={get:k=>localStorage.getItem("tapu."+k), set:(k,v)=>localStorage.setItem("tapu."+k,v),
+             del:k=>localStorage.removeItem("tapu."+k)};
+let PRIV=null;                                   // in-memory only, after 2-of-3 unlock
+const DAY=86400000, RETENTION=90;
+const now=()=>Date.now()+(+store.get("clock")||0);
+const recs=()=>JSON.parse(store.get("recs")||"[]");
+const saveRecs=r=>store.set("recs",JSON.stringify(r));
+
+async function boot(){
+  if(!store.get("pub")){
+    const kp=await crypto.subtle.generateKey(
+      {name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},
+      true,["encrypt","decrypt"]);
+    store.set("pub",hex(new Uint8Array(await crypto.subtle.exportKey("spki",kp.publicKey))));
+    const pk=new Uint8Array(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+    const shares=shamirSplit(pk);                 // private key never persisted
+    document.getElementById("ceremonyCard").style.display="block";
+    document.getElementById("sh1").value=shares[0];
+    document.getElementById("sh2").value=shares[1];
+    document.getElementById("sh3").value=shares[2];
+    saveRecs([]); store.set("clock","0");
+  }
+  render();
+}
+function ackCeremony(){document.getElementById("ceremonyCard").style.display="none";render();}
+async function pubKey(){return crypto.subtle.importKey("spki",unhex(store.get("pub")),
+  {name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);}
+
+async function seal(obj){                        // AES-GCM data key, wrapped by RSA public key
+  const dk=await crypto.subtle.generateKey({name:"AES-GCM",length:128},true,["encrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},dk,
+    new TextEncoder().encode(JSON.stringify(obj))));
+  const raw=new Uint8Array(await crypto.subtle.exportKey("raw",dk));
+  const wrapped=new Uint8Array(await crypto.subtle.encrypt({name:"RSA-OAEP"},await pubKey(),raw));
+  return hex(wrapped)+"."+hex(iv)+"."+hex(ct);
+}
+async function open_(sealed){
+  const [w,iv,ct]=sealed.split(".");
+  const raw=await crypto.subtle.decrypt({name:"RSA-OAEP"},PRIV,unhex(w));
+  const dk=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unhex(iv)},dk,unhex(ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ============ intake ============ */
+let TIER=null;
+function pickTier(t){TIER=t;
+  document.querySelectorAll(".tier").forEach(el=>el.classList.toggle("sel",+el.dataset.t===t));
+  document.getElementById("tier0msg").style.display=t===0?"block":"none";
+  document.getElementById("formCard").style.display=t>0?"block":"none";
+  document.getElementById("talanoa").style.display=t===2?"block":"none";
+  document.getElementById("formTitle").textContent=t===2?"Tier 2 — talanoa first, then scan":"Tier 1 — name & village only";
+  document.getElementById("regResult").innerHTML="";
+}
+async function registerPerson(){
+  const name=document.getElementById("fName").value.trim();
+  const village=document.getElementById("fVillage").value.trim();
+  const out=document.getElementById("regResult");
+  if(!name||!village){out.innerHTML='<p class="warn">Name and village are required.</p>';return;}
+  const payload={name,village};
+  let flash='<p class="flash">Registered at Tier 1 — no biometrics collected.</p>';
+  if(TIER===2){
+    if(![...document.querySelectorAll(".c")].every(b=>b.checked)){
+      out.innerHTML='<p class="warn">Every talanoa step must be completed — consent is a conversation, not a checkbox race.</p>';return;}
+    let raw=document.getElementById("fBio").value;
+    if(!raw){out.innerHTML='<p class="warn">Provide the simulated scan input.</p>';return;}
+    const salt=hex(crypto.getRandomValues(new Uint8Array(8)));
+    payload.salt=salt;
+    payload.template=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(salt+raw))));
+    raw=null; document.getElementById("fBio").value="";        // raw scan gone
+    flash=`<p class="flash">Sealed. The raw input was discarded — only this salted, irreversible template exists, and this device can no longer read it back:</p>
+      <div class="tpl">${payload.template}</div>`;
+  }
+  const r=recs();
+  r.push({id:crypto.randomUUID(),tier:TIER,created:now(),expires:now()+RETENTION*DAY,
+          sealed:await seal(payload)});
+  saveRecs(r);
+  out.innerHTML=flash;
+  document.getElementById("fName").value="";document.getElementById("fVillage").value="";
+  document.querySelectorAll(".c").forEach(b=>b.checked=false);
+  render();
+}
+
+/* ============ vault ============ */
+async function unlock(){
+  const msg=document.getElementById("unlockMsg");
+  const pk=shamirJoin(document.getElementById("shareIn1").value,document.getElementById("shareIn2").value);
+  if(!pk){msg.innerHTML='<p class="warn">Need two distinct, well-formed shares.</p>';return;}
+  try{
+    PRIV=await crypto.subtle.importKey("pkcs8",pk,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
+    await render();                                  // will throw on bad key during decrypt test
+    msg.innerHTML='<p class="flash">Vault open — two key-holders present.</p>';
+    document.getElementById("shareIn1").value="";document.getElementById("shareIn2").value="";
+  }catch(e){PRIV=null;msg.innerHTML='<p class="warn">Those shares do not reconstruct the registry key.</p>';render();}
+}
+function lockVault(){PRIV=null;render();}
+function sweep(announce){
+  const before=recs().length;
+  const kept=recs().filter(r=>r.expires>now());
+  saveRecs(kept);
+  if(announce)document.getElementById("clockMsg").textContent=
+    (before-kept.length)?`Expiry sweep shredded ${before-kept.length} record(s) — no key needed to delete, only to read.`:"Expiry sweep: nothing due for deletion.";
+  render();
+}
+function advanceClock(){store.set("clock",String((+store.get("clock")||0)+30*DAY));
+  document.getElementById("clockMsg").textContent="Demo clock advanced 30 days.";sweep();}
+async function revoke(id){
+  const r=recs(); const rec=r.find(x=>x.id===id); if(!rec||!PRIV)return;
+  const p=await open_(rec.sealed); if(!p.template)return;
+  p.salt=hex(crypto.getRandomValues(new Uint8Array(8)));
+  p.template="void — re-enrol with new salt";
+  rec.sealed=await seal(p); saveRecs(r); render();
+}
+function shred(id){saveRecs(recs().filter(r=>r.id!==id));render();}
+function resetAll(){["pub","recs","clock"].forEach(store.del);PRIV=null;location.reload();}
+
+/* ============ render ============ */
+async function render(){
+  const rows=document.getElementById("rows"), stats=document.getElementById("stats");
+  const r=recs(), open=!!PRIV;
+  document.getElementById("unlockCard").style.display=open?"none":"block";
+  document.getElementById("lockBtn").style.display=open?"inline-block":"none";
+  stats.innerHTML=`<div class="stat"><b>${r.length}</b><span>records</span></div>
+    <div class="stat"><b>${r.filter(x=>x.tier===2).length}</b><span>opt-in biometric</span></div>
+    <div class="stat"><b>${RETENTION}d</b><span>retention</span></div>
+    <div class="stat"><b>${open?"OPEN":"LOCKED"}</b><span>vault</span></div>`;
+  if(!r.length){rows.innerHTML='<tr><td colspan="6" class="muted">No records yet. Seal one from the intake tab.</td></tr>';return;}
+  const out=[];
+  for(const rec of r){
+    const days=Math.max(0,Math.ceil((rec.expires-now())/DAY));
+    const expPill=days<15?' <span class="pill exp">soon</span>':"";
+    if(!open){
+      out.push(`<tr><td colspan="3"><span class="pill sealed">🔒 sealed record</span></td>
+        <td class="muted" style="font-size:11px">${rec.sealed.slice(0,20)}…</td>
+        <td>${days} d${expPill}</td><td></td></tr>`);
+    }else{
+      const p=await open_(rec.sealed);           // throws if key is wrong → caught in unlock()
+      out.push(`<tr><td>${esc(p.name)}</td><td>${esc(p.village)}</td>
+        <td><span class="pill t${rec.tier}">Tier ${rec.tier}</span></td>
+        <td style="max-width:170px;word-break:break-all;font-size:11px">${p.template?esc(p.template.slice(0,20))+"…":"—"}</td>
+        <td>${days} d${expPill}</td>
+        <td>${p.template&&!p.template.startsWith("void")?`<button class="act ghost" style="margin:0;padding:5px 10px;font-size:12px" onclick="revoke('${rec.id}')">re-salt</button> `:""}
+            <button class="act danger" style="margin:0;padding:5px 10px;font-size:12px" onclick="shred('${rec.id}')">shred</button></td></tr>`);
+    }
+  }
+  rows.innerHTML=out.join("");
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(v){["reg","registry","about"].forEach(k=>{
+  document.getElementById("view-"+k).style.display=k===v?"block":"none";
+  document.getElementById("nav-"+k).classList.toggle("active",k===v);});}
+boot();
+</script>
+</body>
+</html>
